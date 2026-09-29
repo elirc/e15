@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set page = "admin" %}
+{% set heading = "Admin Console" %}
+{% block content %}
+<section class="admin-grid">
+  <div class="panel">
+    <h2>Teams</h2>
+    <form id="team-form" class="stack">
+      <input name="name" placeholder="Team name" required>
+      <textarea name="description" rows="3" placeholder="What this team owns"></textarea>
+      <button type="submit">Create Team</button>
+    </form>
+    <div id="team-list" class="list-stack"></div>
+  </div>
+  <div class="panel">
+    <h2>SLAs</h2>
+    <form id="sla-form" class="stack">
+      <input name="name" placeholder="SLA name" required>
+      <input name="first_response_minutes" type="number" placeholder="First response minutes">
+      <input name="next_response_minutes" type="number" placeholder="Next response minutes">
+      <input name="resolution_minutes" type="number" placeholder="Resolution minutes">
+      <button type="submit">Create SLA</button>
+    </form>
+    <div id="sla-list" class="list-stack"></div>
+  </div>
+  <div class="panel">
+    <h2>Automations</h2>
+    <form id="automation-form" class="stack">
+      <input name="name" placeholder="Rule name" required>
+      <select name="event">
+        <option value="on_create">on_create</option>
+        <option value="on_update">on_update</option>
+        <option value="on_reply">on_reply</option>
+        <option value="on_time_elapsed">on_time_elapsed</option>
+      </select>
+      <textarea name="conditions" rows="4" placeholder='{"text_match":"billing"}'></textarea>
+      <textarea name="actions" rows="4" placeholder='{"set_priority":"high","add_tags":["billing"]}'></textarea>
+      <button type="submit">Create Rule</button>
+    </form>
+    <div id="automation-list" class="list-stack"></div>
+  </div>
+  <div class="panel">
+    <h2>Canned Replies</h2>
+    <form id="canned-form" class="stack">
+      <input name="title" placeholder="Title" required>
+      <textarea name="body_template" rows="4" placeholder="Hi {{ customer_name }}..."></textarea>
+      <button type="submit">Save Reply</button>
+    </form>
+    <div id="canned-list" class="list-stack"></div>
+  </div>
+  <div class="panel span-two">
+    <div class="panel-head">
+      <h2>Reporting Snapshot</h2>
+      <a class="pill-link" href="/reports/export">CSV Export</a>
+    </div>
+    <div id="report-summary" class="report-grid"></div>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Help Desk MVP" }}</title>
+    <link rel="stylesheet" href="/static/app.css">
+  </head>
+  <body data-page="{{ page }}">
+    <div class="backdrop"></div>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Support Operations</p>
+        <h1>{{ heading }}</h1>
+      </div>
+      <div class="header-actions">
+        {% if user %}
+        <div class="identity">
+          <span>{{ user.full_name }}</span>
+          <small>{{ user.role.value if user.role else user.role }}</small>
+        </div>
+        {% endif %}
+        <button type="button" class="ghost-button" id="logout-button">Log out</button>
+      </div>
+    </header>
+    <main class="layout">
+      {% block content %}{% endblock %}
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,36 @@
+[project]
+name = "helpdesk-mvp"
+version = "0.1.0"
+description = "Multi-team help desk MVP built with FastAPI and SQLite"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.135.1",
+  "uvicorn==0.42.0",
+  "sqlalchemy==2.0.48",
+  "jinja2==3.1.6",
+  "python-multipart==0.0.22",
+  "httpx==0.28.1",
+  "tzdata==2025.3",
+  "pydantic==2.13.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.2",
+]
+browser = ["playwright==1.59.0"]
+
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/*.html", "static/*.css", "static/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

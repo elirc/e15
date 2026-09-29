@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set page = "staff" %}
+{% set heading = "Agent Workspace" %}
+{% block content %}
+<section class="workspace-grid">
+  <aside class="panel">
+    <div class="panel-head">
+      <h2>Queues</h2>
+      <select id="queue-view">
+        <option value="">All visible</option>
+        <option value="mine">Mine</option>
+        <option value="unassigned">Unassigned</option>
+        <option value="overdue">Overdue</option>
+        <option value="awaiting_customer">Awaiting customer</option>
+        <option value="high_priority">High priority</option>
+      </select>
+    </div>
+    <label class="search-box">
+      <span>Search</span>
+      <input id="ticket-search" type="search" placeholder="Subject, body, customer">
+    </label>
+    <div id="ticket-list" class="list-stack"></div>
+  </aside>
+  <section class="panel detail-panel">
+    <div class="panel-head">
+      <h2 id="ticket-title">Select a ticket</h2>
+      <span class="status-chip" id="ticket-status-chip">Idle</span>
+    </div>
+    <div id="ticket-meta" class="meta-grid"></div>
+    <form id="ticket-update-form" class="compact-form">
+      <label>
+        <span>Status</span>
+        <select name="status">
+          <option value="new">new</option>
+          <option value="open">open</option>
+          <option value="pending">pending</option>
+          <option value="on_hold">on_hold</option>
+          <option value="resolved">resolved</option>
+          <option value="closed">closed</option>
+          <option value="spam">spam</option>
+        </select>
+      </label>
+      <label>
+        <span>Priority</span>
+        <select name="priority">
+          <option value="low">low</option>
+          <option value="normal">normal</option>
+          <option value="high">high</option>
+          <option value="urgent">urgent</option>
+        </select>
+      </label>
+      <label>
+        <span>Team</span>
+        <select name="team_id" id="ticket-team"></select>
+      </label>
+      <label>
+        <span>Assignee</span>
+        <select name="assignee_id" id="ticket-assignee"></select>
+      </label>
+      <button type="submit">Apply Updates</button>
+    </form>
+    <div class="timeline" id="ticket-messages"></div>
+    <div class="reply-grid">
+      <form id="reply-form" class="stack">
+        <h3>Public Reply</h3>
+        <textarea name="body" rows="5" placeholder="Reply to the customer"></textarea>
+        <button type="submit">Send Reply</button>
+      </form>
+      <form id="note-form" class="stack">
+        <h3>Internal Note</h3>
+        <textarea name="body" rows="5" placeholder="Collaborate with teammates"></textarea>
+        <button type="submit">Add Note</button>
+      </form>
+    </div>
+  </section>
+</section>
+{% endblock %}
+

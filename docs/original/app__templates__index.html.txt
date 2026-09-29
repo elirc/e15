@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set page = "index" %}
+{% set heading = "Multi-Team Help Desk" %}
+{% block content %}
+<section class="hero">
+  <div class="panel hero-panel">
+    <p class="kicker">Channels, queues, SLAs, and portal access in one place.</p>
+    <h2>Support teams can triage faster without losing audit history.</h2>
+    <p class="muted">Use one of the seeded accounts to sign in, or open the customer portal to submit and follow tickets.</p>
+    <div class="pill-row">
+      <a class="pill-link" href="/app">Staff Workspace</a>
+      <a class="pill-link" href="/admin">Admin Console</a>
+      <a class="pill-link" href="/portal">Customer Portal</a>
+    </div>
+  </div>
+  <div class="panel login-panel">
+    <form id="login-form" class="stack">
+      <label>
+        <span>Email</span>
+        <input type="email" name="email" value="agent@example.com" required>
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" name="password" value="changeme123" required>
+      </label>
+      <button type="submit">Sign In</button>
+      <p class="flash" id="login-flash"></p>
+    </form>
+    <div class="demo-accounts">
+      <p>Demo accounts</p>
+      <code>admin@example.com</code>
+      <code>manager@example.com</code>
+      <code>agent@example.com</code>
+      <code>lightagent@example.com</code>
+      <code>customer@example.com</code>
+      <code>integration@example.com</code>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

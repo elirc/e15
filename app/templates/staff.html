@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% set page = "staff" %}
+{% set heading = "Agent Workspace" %}
+{% block content %}
+<p id="workspace-flash" class="flash" role="status" aria-live="polite"></p>
+<details class="panel" id="staff-create-panel">
+  <summary>Create a ticket</summary>
+  <form id="staff-create-form" class="stack">
+    <label>Find a customer <input id="create-customer-search" type="search" placeholder="Name or email" maxlength="255"></label>
+    <label>Customer <select name="requester_id" id="create-requester" required></select></label>
+    <label>Subject <input name="subject" required maxlength="255"></label>
+    <label>Initial message <textarea name="body" required maxlength="20000" rows="4"></textarea></label>
+    <button type="submit">Create ticket</button>
+    <button type="button" id="staff-new-operation">Discard draft and start another submission</button>
+  </form>
+</details>
+<section class="workspace-grid">
+  <aside class="panel">
+    <div class="panel-head">
+      <h2>Queues</h2>
+      <select id="queue-view" aria-label="Ticket queue">
+        <option value="">All visible</option>
+        <option value="mine">Mine</option>
+        <option value="unassigned">Unassigned</option>
+        <option value="overdue">Overdue</option>
+        <option value="awaiting_customer">Awaiting customer</option>
+        <option value="high_priority">High priority</option>
+      </select>
+    </div>
+    <label class="search-box">
+      <span>Search</span>
+      <input id="ticket-search" type="search" placeholder="Subject, body, customer">
+    </label>
+    <div id="ticket-list" class="list-stack"></div>
+    <div class="panel-head"><button id="ticket-prev" type="button">Previous</button><span id="ticket-page" role="status"></span><button id="ticket-next" type="button">Next</button></div>
+  </aside>
+  <section class="panel detail-panel">
+    <div class="panel-head">
+      <h2 id="ticket-title">Select a ticket</h2>
+      <span class="status-chip" id="ticket-status-chip">Idle</span>
+    </div>
+    <div id="ticket-meta" class="meta-grid"></div>
+    <button id="review-latest" type="button">Review latest record while keeping drafts</button>
+    <pre id="latest-review" hidden></pre>
+    <button id="accept-latest" type="button" hidden>I reviewed the latest record; use its version</button>
+    <form id="ticket-update-form" class="compact-form">
+      <label>Subject <input name="subject" required maxlength="255"></label>
+      <label>
+        <span>Status</span>
+        <select name="status">
+          <option value="new">new</option>
+          <option value="open">open</option>
+          <option value="pending">pending</option>
+          <option value="on_hold">on_hold</option>
+          <option value="resolved">resolved</option>
+          <option value="closed">closed</option>
+          <option value="spam">spam</option>
+        </select>
+      </label>
+      <label>
+        <span>Priority</span>
+        <select name="priority">
+          <option value="low">low</option>
+          <option value="normal">normal</option>
+          <option value="high">high</option>
+          <option value="urgent">urgent</option>
+        </select>
+      </label>
+      <label>
+        <span>Team</span>
+        <select name="team_id" id="ticket-team"></select>
+      </label>
+      <label>
+        <span>Assignee</span>
+        <select name="assignee_id" id="ticket-assignee"></select>
+      </label>
+      <button type="submit">Apply Updates</button>
+    </form>
+    <button id="delete-ticket" type="button">Delete ticket from active work</button>
+    <div class="timeline" id="ticket-messages"></div>
+    <div class="reply-grid">
+      <form id="reply-form" class="stack">
+        <h3>Public Reply</h3>
+        <label>Reply to the customer <textarea name="body" rows="5" required maxlength="20000"></textarea></label>
+        <label>Reply attachments (up to 3, 5 MiB each) <input type="file" name="files" multiple></label>
+        <button type="submit">Send Reply</button>
+      </form>
+      <form id="note-form" class="stack">
+        <h3>Internal Note</h3>
+        <label>Private note <textarea name="body" rows="5" required maxlength="20000"></textarea></label>
+        <label>Note attachments (up to 3, 5 MiB each) <input type="file" name="files" multiple></label>
+        <button type="submit">Add Note</button>
+      </form>
+    </div>
+  </section>
+</section>
+{% endblock %}

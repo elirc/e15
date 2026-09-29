@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set page = "admin" %}
+{% set heading = "Help Desk Administration" %}
+{% block content %}
+<p id="admin-flash" class="flash" role="status" aria-live="polite"></p>
+<section class="workspace-grid">
+  <aside class="panel stack">
+    <label>Manage <select id="resource-kind" aria-label="Manage">
+      <option value="customers">Customers</option><option value="teams">Teams</option>
+      <option value="channels">Channels</option><option value="slas">Service level agreements</option>
+      <option value="business-hours">Business hours</option><option value="automations">Automations</option>
+      <option value="canned-replies">Canned replies</option>
+    </select></label>
+    <label>Find by name (or customer email) <input id="resource-search" type="search" maxlength="255"></label>
+    <button id="resource-new" type="button">New record</button>
+    <div id="resource-list" class="list-stack"></div>
+    <div class="panel-head"><button id="resource-prev" type="button">Previous</button><span id="resource-page" role="status"></span><button id="resource-next" type="button">Next</button></div>
+  </aside>
+  <section class="panel stack">
+    <h2 id="resource-title">New customer</h2>
+    <p id="resource-help"></p>
+    <form id="resource-form" class="stack"><div id="resource-fields" class="stack"></div><button type="submit">Save record</button></form>
+    <div class="pill-row"><button id="resource-review" type="button">Review latest while keeping draft</button><button id="resource-delete" type="button">Delete record</button></div>
+    <pre id="resource-latest" hidden></pre>
+    <button id="resource-accept" type="button" hidden>I reviewed the latest record; use its version</button>
+  </section>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Reporting snapshot</h2><a class="pill-link" href="/reports/export">Download CSV</a><button id="reports-refresh" type="button">Refresh report</button></div>
+  <div id="report-summary" class="report-grid"></div>
+</section>
+{% endblock %}

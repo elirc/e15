@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set page = "portal" %}
+{% set heading = "Customer Portal" %}
+{% block content %}
+<p class="flash" id="portal-flash" role="status" aria-live="polite"></p>
+<section class="portal-grid">
+  <div class="panel">
+    <h2>Submit a ticket</h2>
+    <p>A submission goes to staff for review. An email address alone does not grant access to ticket history.</p>
+    <form id="portal-create-form" class="stack">
+      <label>Your name <input name="name" maxlength="255" required autocomplete="name"></label>
+      <label>Your email <input name="email" type="email" maxlength="255" required autocomplete="email"></label>
+      <label>Company (optional) <input name="company" maxlength="255"></label>
+      <label>Subject <input name="subject" maxlength="255" required></label>
+      <label>How can we help? <textarea name="body" rows="5" maxlength="20000" required></textarea></label>
+      <button type="submit">Create ticket</button>
+      <button type="button" id="portal-new-operation">Discard draft and start another submission</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>{% if user %}Your tickets{% else %}Sign in for history{% endif %}</h2>
+    {% if not user %}
+    <form id="portal-login-form" class="stack">
+      <label>Email <input type="email" name="email" autocomplete="username" required></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+    </form>
+    {% else %}<p>Signed in as {{ user.full_name }}.</p>{% endif %}
+    <div id="portal-ticket-list" class="list-stack"></div>
+    <div class="panel-head"><button id="ticket-prev" type="button">Previous</button><span id="ticket-page" role="status"></span><button id="ticket-next" type="button">Next</button></div>
+  </div>
+  <div class="panel span-two" {% if not user %}hidden{% endif %}>
+    <h2 id="portal-ticket-title">Your conversation</h2>
+    <button id="review-latest" type="button">Review latest conversation while keeping your draft</button>
+    <pre id="latest-review" hidden></pre>
+    <button id="accept-latest" type="button" hidden>I reviewed the latest record; use its version</button>
+    <div id="portal-ticket-detail" class="timeline"></div>
+    <form id="portal-reply-form" class="stack">
+      <label>Follow-up message <textarea name="body" rows="4" required maxlength="20000"></textarea></label>
+      <label>Attachments (up to 3, 5 MiB each) <input type="file" name="files" multiple></label>
+      <button type="submit">Reply</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

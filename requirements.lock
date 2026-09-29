@@ -1,0 +1,32 @@
+# Tested Windows/Python 3.13 dependency closure, including development/browser tools.
+# Regenerate deliberately when upgrading; this is not a hash-based supply-chain lock.
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.12.1
+certifi==2026.5.20
+click==8.3.1
+colorama==0.4.6
+fastapi==0.135.1
+greenlet==3.3.2
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.11
+iniconfig==2.3.0
+jinja2==3.1.6
+markupsafe==3.0.3
+packaging==26.0
+playwright==1.59.0
+pluggy==1.6.0
+pydantic==2.13.4
+pydantic-core==2.46.4
+pyee==13.0.1
+pygments==2.19.2
+pytest==9.0.2
+python-multipart==0.0.22
+sqlalchemy==2.0.48
+starlette==0.52.1
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+tzdata==2025.3
+uvicorn==0.42.0

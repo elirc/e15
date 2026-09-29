@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set page = "index" %}
+{% set heading = "Multi-Team Help Desk" %}
+{% block content %}
+<section class="hero">
+  <div class="panel hero-panel">
+    <p class="kicker">Channels, queues, SLAs, and portal access in one place.</p>
+    <h2>Support teams can triage faster without losing audit history.</h2>
+    <p class="muted">Sign in with the account your help desk owner provided, or open the customer portal to submit a request.</p>
+    <div class="pill-row">
+      <a class="pill-link" href="/app">Staff Workspace</a>
+      <a class="pill-link" href="/admin">Admin Console</a>
+      <a class="pill-link" href="/portal">Customer Portal</a>
+    </div>
+  </div>
+  <div class="panel login-panel">
+    <form id="login-form" class="stack">
+      <label>
+        <span>Email</span>
+        <input type="email" name="email" autocomplete="username" required>
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Sign In</button>
+      <p class="flash" id="login-flash" role="status" aria-live="polite"></p>
+    </form>
+    <div class="demo-accounts">
+      <p>Setting up this help desk for the first time? Follow the local setup instructions in the project README. Accounts are created explicitly; starting the server does not create a default password.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

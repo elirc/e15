@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set page = "portal" %}
+{% set heading = "Customer Portal" %}
+{% block content %}
+<section class="portal-grid">
+  <div class="panel">
+    <h2>Submit a Ticket</h2>
+    <form id="portal-create-form" class="stack">
+      <input name="name" placeholder="Your name" value="Pat Customer" required>
+      <input name="email" type="email" placeholder="Your email" value="customer@example.com" required>
+      <input name="company" placeholder="Company" value="Acme">
+      <input name="subject" placeholder="Subject" required>
+      <textarea name="body" rows="5" placeholder="How can we help?" required></textarea>
+      <button type="submit">Create Ticket</button>
+      <p class="flash" id="portal-flash"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Sign In For History</h2>
+    <form id="portal-login-form" class="stack">
+      <input type="email" name="email" value="customer@example.com" required>
+      <input type="password" name="password" value="changeme123" required>
+      <button type="submit">Sign In</button>
+    </form>
+    <div id="portal-ticket-list" class="list-stack"></div>
+  </div>
+  <div class="panel span-two">
+    <h2 id="portal-ticket-title">Your conversation</h2>
+    <div id="portal-ticket-detail" class="timeline"></div>
+    <form id="portal-reply-form" class="stack">
+      <textarea name="body" rows="4" placeholder="Add more detail or follow up"></textarea>
+      <button type="submit">Reply</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -14,7 +14,7 @@ Every mutating request is conditional through `check_expected_version` (`app/mai
 
 ## The assignment
 
-Today a follower can only be created as part of some other operation. Make **followers a managed sub-resource of a ticket**, with add and remove endpoints, and make the change without weakening either half of the visibility rule.
+Today a staff user can only follow or unfollow a ticket *as themselves*: `POST /tickets/{ticket_id}/follow` and `POST /tickets/{ticket_id}/unfollow` (`app/main.py:558`, `:590`) always use the caller's own id, already require `If-Match`, and already run `require_ticket_access` before inserting. Read them first; they are your precedent. Make **followers a managed sub-resource of a ticket** that can name any staff user, with add and remove endpoints, and make the change without weakening either half of the visibility rule.
 
 ### Acceptance criteria
 

@@ -8,7 +8,7 @@ E15 is a local help desk: tickets with SLAs, customers, staff roles, canned repl
 
 ## This is a Python project. Frame it that way.
 
-FastAPI, SQLAlchemy 2, Pydantic. Most target roles are Node/TypeScript or ASP.NET Core, so answer in two beats: what this code does, then the named equivalent on the interviewer's stack. `astraupskill/08-TRANSLATION.md` has the mapping already, including the one that surprises people: the frontend's `detailSequence` and `listSequence` counters are the same race you fix in a React `useEffect` with a `cancelled` flag or an `AbortController`. That chapter also names what does not translate cleanly, notably that Prisma will not run data migrations for you, so the "preserve existing rows" step from chapter 03 becomes hand-written SQL on that stack.
+FastAPI, SQLAlchemy 2, Pydantic. Most target roles are Node/TypeScript or ASP.NET Core, so answer in two beats: what this code does, then the named equivalent on the interviewer's stack. `astraupskill/08-TRANSLATION.md` has the mapping already, including the one that surprises people: the frontend's `detailSequence` and `listSequence` counters are the same race you fix in a React `useEffect` with a `cancelled` flag or an `AbortController`. That chapter also names what does not translate cleanly, notably that Prisma will not run data migrations for you, so the "back up, then add columns and preserve existing rows" upgrade that `app/migrations.py` performs becomes hand-written SQL on that stack.
 
 The sentence to have ready: "The stack is Python, but nothing I decided is Python-specific. The version check is one conditional write in any language, and the visibility clause has to be the same predicate in both places whatever your ORM is."
 

@@ -1,6 +1,8 @@
 # Verification record and practical limits
 
-The implementation is being checked with isolated Python tests, actual local browser workflows, rendering probes, and setup/package checks. This file is finalized with exact results before delivery. A test that has been written but has not completed is not counted as passing.
+This is a frozen record of the original delivery's checks: isolated Python tests, local Chromium workflows, rendering probes, and setup/package checks. A test that was written but did not complete was not counted as passing. The machine-readable source is [validated-results.json](../verification/validated-results.json).
+
+**Status note, 2026-10-06.** During a documentation refresh the backend suite was re-run unchanged: `python -m pytest -q` reported **156 passed** in 218 s. Static counts were re-checked against the tree: 12 test modules, 76 test functions, 17 `parametrize` decorators, 33 Python files, 5 templates, 30 pinned packages in `requirements.lock`. The browser and rendering verifiers were *not* re-run in that pass; their results below are from the original delivery.
 
 ## Completed evidence
 
@@ -49,4 +51,4 @@ In-memory drafts survive handled errors and conflict review while the page stays
 
 Configuration reference selectors display bounded result sets. The staff customer lookup supports searching to narrow its first hundred results. Unknown legacy database layouts are refused for manual review rather than automatically rewritten. Historical onboarding pages describe the original implementation and link to this current course; they should not be treated as current setup instructions.
 
-The recorded checks passed for this delivery. They do not replace the explicit operational limits above. Use a new data/output directory when reproducing an experiment, and retain its logs and results rather than overwriting previous evidence.
+The recorded checks passed for this delivery. They do not replace the explicit operational limits above. Known review findings that the tests do not cover (for example a no-op ticket PATCH still advancing the version) are listed with reproductions in [06-SOLUTIONS-AND-REVIEW.md](06-SOLUTIONS-AND-REVIEW.md#part-2-senior-review-of-the-current-code). Use a new data/output directory when reproducing an experiment, and retain its logs and results rather than overwriting previous evidence.

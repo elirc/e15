@@ -1,20 +1,43 @@
 # Trace lab: explain accepted, rejected, and uncertain operations
 
-This lab connects the interface, server, database, and filesystem. Use the explicit disposable demo setup from [the project README](../README.md). Keep developer tools open and use synthetic content. Record request metadata without saving authentication cookies or tokens in your notebook.
+This lab connects the interface, server, database, and filesystem. Use the explicit disposable demo setup from [the project README](../README.md). Keep developer tools open and use synthetic content. Record request metadata (method, path, status, `x-request-id`, `If-Match`, `Idempotency-Key`) without saving cookies or tokens in your notebook.
 
-## The attachment write you follow in Trace C
+## Trace A: a normal staff ticket creation
 
-Trace C ends inside `save_attachments`, `app/attachments.py:37`. Read the excerpt for three details: the filename is validated as display metadata only, the stored path is a generated `.blob` name, and the path is registered for rollback *before* the first chunk is written.
+Create a customer in Administration, then create a ticket for that customer in Staff workspace. In the Network panel, find the `POST /tickets`, its JSON body, and its UUID `Idempotency-Key`. Now open the code:
+
+- Browser: the create form's submit callback (`app/static/app.js:578-596`) takes the key from `creationKey` (`app/static/app.js:108-112`) and only deletes it after success.
+- Route: `ticket_create` (`app/main.py:420-460`).
+- Receipts: `operation_key`, `find_receipt`, `record_receipt` (`app/receipts.py:13`, `:38`, `:65`).
+
+Write down the order you see in `ticket_create`, and check it against this list: role check (`can_reply_externally`, line 427) → validate (`contracts.TicketCreate`, line 431) → key (line 432) → receipt lookup (line 434) → resolve requester and channel (lines 437-444) → `create_ticket`, which picks `next_ticket_number`, writes the first message, event, audit row, and runs on-create automations (`app/services.py:1194-1276`) → `record_receipt` (line 458) → `db.commit()` (line 459) → serialize.
+
+Then answer: where did the write transaction begin? (Not in this function: `get_db` ran `BEGIN IMMEDIATE` before the route body, `app/db.py:57-60`.) Why must the receipt lookup and `next_ticket_number` (`max(number) + 1`, `app/services.py:276-278`) happen after that? Two concurrent creations without the lock could read the same max and collide on the unique ticket number, or both miss the receipt and create duplicates.
+
+Finally compare `id` and `number` in the response. The id is a database key; the number is a human-facing sequence starting at 1000 (`(current or 999) + 1`). They need not match, so never hard-code either in tests that create their own data.
+
+## Trace B: accepted creation with a lost response
+
+Read the lost-acknowledgment case in the browser verifier (`verification/verify_browser.py:354-371`):
 
 ```python
-async def save_attachments(db, ticket, message, files, upload_dir):
-    files = [item for item in files if item.filename]
-    if len(files) > MAX_FILES:
-        raise HTTPException(status_code=422, detail="Attach at most three files.")
-    root = Path(upload_dir).resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    total = 0
-    for upload in files:
+def lose_ack(route):
+    if route.request.method == "POST":
+        route.fetch()     # forward to the real local server and wait for its response
+        route.abort()     # then drop it before the browser sees it
+    else:
+        route.continue_()
+```
+
+The server committed; the browser saw a network error. `fetchJSON` turns that into "Connection interrupted. The server may have saved your change..." (`app/static/app.js:16-20`), and the form keeps both the draft and `data-operation-key`. The verifier then removes the interception and clicks Create again: the same key and content return the original ticket via `find_receipt`, and the flash says "Submitted ticket #...". Changing the draft but keeping the key would produce 409. "Start a separate submission" (`#portal-new-operation`, `app/static/app.js:598-611`) is the only way to get a new key, and it asks for confirmation because it can create a duplicate.
+
+Draw two timelines, server and browser. Mark the commit on the server line and the dropped connection on the browser line. This is why a client-side error can never prove that no server-side change happened.
+
+## Trace C: an internal attachment
+
+As staff, add an internal note with a small text file. Follow `ticket_note` (`app/main.py:533-555`) → `add_message` (`app/services.py:424-498`) → `save_attachments` (`app/attachments.py:37-85`). Read the excerpt for three details:
+
+```python
         name = upload.filename
         if (
             not isinstance(name, str)
@@ -22,47 +45,35 @@ async def save_attachments(db, ticket, message, files, upload_dir):
             or name in {".", ".."}
             or any(ord(c) < 32 or ord(c) == 127 or c in "/\\:" for c in name)
         ):
-            raise HTTPException(
-                status_code=422,
-                detail="Attachment names must be short filenames without paths or control characters.",
-            )
+            raise HTTPException(status_code=422, ...)
+        ...                                   # UTF-8 check, lines 56-61
         path = root / f"{uuid.uuid4().hex}.blob"
         size = 0
         with path.open("xb") as output:
             db.info.setdefault("new_uploads", []).append((root, path))
             while chunk := await upload.read(64 * 1024):
-                size += len(chunk)
-                total += len(chunk)
+                ...                           # 413 once 5 MiB/file or 10 MiB total is passed
+                output.write(chunk)
+            output.flush()
+            os.fsync(output.fileno())
 ```
 
-## Trace A: a normal ticket creation
+1. The original filename is validated as *display metadata* and is never used as a path.
+2. The stored file gets a generated `.blob` name, opened with `"xb"` so an existing file is an error, not an overwrite.
+3. The path is registered for rollback cleanup *before* the first byte is written, so even a 413 halfway through the loop is cleaned up.
 
-Create a new customer in Administration, then create a ticket for that customer in Staff workspace. In the network panel, identify the POST to `/tickets`, its JSON body, and its UUID `Idempotency-Key`. Find the corresponding code in [app.js](../app/static/app.js), `ticket_create` in [main.py](../app/main.py), and [receipts.py](../app/receipts.py).
+Download the file and inspect the headers. `attachment_download` (`app/main.py:1278-1305`) checks the ticket's visibility, refuses customers for non-public messages with 403, and calls `download_path` (`app/attachments.py:88-101`), which requires the resolved path to sit directly in the upload root (404 otherwise) and the size on disk to match the record (409 otherwise). The response is `application/octet-stream` with `Content-Disposition: attachment` and `nosniff`, so an uploaded `.html` file is downloaded, never rendered. Sign in as the demo customer and request the same `/attachments/{id}`: you should get 403.
 
-Write down the order: validate the payload, look up the receipt, resolve references, create the ticket and initial message, run matching automation, store the receipt, commit, and return the result. Find where the request's write transaction begins. Explain why the ticket number and receipt lookup happen after obtaining the write position.
-
-Now inspect the returned identifier and number. An identifier is a database key; a ticket number is a human-facing sequence. They need not be equal. Do not hard-code either in application logic or tests that create their own data.
-
-## Trace B: accepted creation with a lost response
-
-Read the lost-response case in [the browser verifier](../verification/verify_browser.py). Its route handler forwards the request to the real local server, waits for that response, and then aborts delivery to the browser. This simulates a specific failure: the server accepted the operation, but the client did not receive acknowledgment.
-
-Observe that the form retains both the draft and its operation key. A retry with the same content returns the original ticket, and the server-side search still finds one matching ticket. Changing the draft while retaining that key should conflict. Starting a separate submission is explicit because it can create another ticket.
-
-Draw two timelines, one for the server and one for the browser. Mark the commit on the server timeline and the connection interruption on the browser timeline. This makes it clear why a client-side error cannot prove that no server-side change happened.
-
-## Trace C: an internal attachment
-
-As staff, add an internal note with a small text file. Follow `ticket_note`, `add_message`, and [save_attachments](../app/attachments.py). The file is read in bounded chunks, written under a generated blob name, flushed, and associated with an attachment record. The original filename remains display metadata and is not used as a filesystem path.
-
-Download the file and inspect the response headers. The route checks the ticket's visibility, the message kind for customers, and whether the stored path is contained in the configured upload directory. It returns the file as a download with an octet-stream content type. A customer must receive a rejection for an internal attachment even if they know its identifier.
-
-Next read the rollback-injection test. A file can be written before later transaction work fails. The rollback listener removes only newly tracked blob paths. Explain the remaining crash window and why [the storage audit](../app/storage_audit.py) lists potential orphans without deleting them automatically.
+Then read the rollback-injection test (`tests/test_crud_and_files.py:202-213`). Explain the remaining crash window (process killed after `fsync`, before `commit`) and why [the storage audit](../app/storage_audit.py) lists potential orphans but deletes nothing.
 
 ## Trace D: pending, reply, and deadline changes
 
-Place a ticket in pending status. Inspect the paused timer metadata and cleared active deadlines. Have the customer reply, then inspect the reopened status and new next-response deadline. Have staff reply and verify that the outstanding response deadline is cleared.
+Place a ticket in `pending`. With the default SLA (`pause_on_pending` is true), `refresh_sla` calls `pause_sla` (`app/services.py:187-207`): the remaining business minutes of each active deadline go into `metadata["sla_pause"]` and the due dates become null. Look at the ticket JSON as staff and find that key.
 
-Trace the ordering in `public_reply_state` and `refresh_sla`. Paused timers must be resumed before applying the new reply's deadline effects; otherwise a restored old deadline can overwrite the correct new result. Read [the focused timer regressions](../tests/test_reply_timers.py) and explain the deliberately different expected outcome for a customer reply and a staff reply.
+Now have the customer reply from the portal. `public_reply_state` (`app/services.py:390-421`) moves the ticket back to `open`, then calls `refresh_sla`, which sees `sla_pause` and runs `resume_sla` (`app/services.py:210-236`) to rebuild due dates from the saved minutes. *Then* it overwrites `next_response_due_at` with a fresh window from the customer's message time. The order matters: if the new window were set first, resuming would restore the stale saved value over it. Finally have staff reply: the staff branch resumes as well and then clears `first_response_due_at` and `next_response_due_at`, because staff have now answered.
 
-Finish with a one-page explanation of one accepted operation, one rejected operation, and one uncertain operation. Include the invariant, transaction boundary, user-visible result, and supporting test for each. If you can do that without relying on vague phrases such as “the framework handles it,” you are practicing the reasoning this project is designed to teach.
+Read the two regressions in `tests/test_reply_timers.py` (lines 28 and 43). They set up an identical paused ticket with only one minute of next-response time left and assert opposite outcomes: the customer reply produces a *new* full next-response window; the staff reply produces *no* next-response deadline but keeps a resolution deadline.
+
+## Write-up
+
+Finish with one page covering one accepted operation, one rejected operation, and one uncertain operation. For each, state the invariant, the transaction boundary, what the user saw, and the test that pins it. If you can do that without "the framework handles it", you are practicing the reasoning this project is designed to teach.

@@ -1,37 +1,42 @@
 # Help Desk: from junior CRUD work to reliable support workflows
 
-This course uses the real Help Desk application in this folder. You will work with customers, tickets, messages, teams, channels, business calendars, service level agreements, automation rules, and canned replies. The aim is to become comfortable delivering a change that remains correct when input is wrong, two people edit at once, a connection fails, or existing data needs an upgrade. A working happy-path form is the beginning of that work, rather than its completion.
+This course uses the real Help Desk application in this repository: customers, tickets, messages, teams, channels, business calendars, SLAs, automation rules, and canned replies, built with FastAPI, SQLAlchemy, SQLite, server-rendered page shells, and plain JavaScript. The aim is a change that stays correct when input is wrong, two people edit at once, a connection fails, or existing data needs an upgrade. A working happy-path form is where that work starts.
 
-Start with the [project setup](../README.md). Use a new `HELPDESK_DATA_DIR` for your learning session. Choose explicit demo setup if you want staff, customer, and integration identities already available. Choose owner setup if you want to build the configuration yourself. Merely starting the server creates the known schema; it never creates a known password. This distinction matters because installation and account authorization have different responsibilities.
+Start with the [project setup](../README.md). Use a new `HELPDESK_DATA_DIR` for each learning session. Choose `python -m app.setup demo --acknowledge-local-only` if you want staff, customer, and integration identities ready; choose `owner` setup to configure everything yourself. Starting the server creates or upgrades the schema but never creates a login: installation and account authorization are separate responsibilities (`app/main.py:103-106` vs `app/setup.py`).
 
 ## Prerequisites and pacing
 
-**Prerequisites:** Python 3.13 with a virtual environment (`python -m venv .venv`, then install from `requirements.lock`), basic SQL, and the HTTP status codes 409/412/428.
+**Prerequisites:** Python 3.11+ (3.13 was used for verification) in a virtual environment installed from `requirements.lock`, basic SQL, and the HTTP status codes 409, 412/428, and 422.
 
-**Pacing:** map + concepts about 2 h; the worked change about 3 h with the app running; one evening per practice exercise; the trace lab 1 h. **Optional depth:** the business-calendar and SLA material (calendar arithmetic, timers) is not needed for the CRUD core; skip it on a first pass and return after practice exercise 2.
+**Pacing:** map and concepts about 2 h; the worked change about 3 h with the app running; practice exercises 1-3 one short session together, 4-7 one evening each, 8 is a design write-up; the trace lab 1-2 h. **Optional depth:** business-calendar and SLA arithmetic (`app/business_time.py`, Trace D) is not needed for the CRUD core; skip it on a first pass and return after practice exercise 3.
 
-**Not your stack?** Read [08-TRANSLATION.md](08-TRANSLATION.md) after chapter 03: it maps every mechanism here to Express/Prisma and ASP.NET/EF Core.
+**Not your stack?** Read [08-TRANSLATION.md](08-TRANSLATION.md) after chapter 03. It maps each mechanism here to Express/Prisma and ASP.NET/EF Core.
 
-## A practical learning route
+## Route through the course
 
-1. Spend one session using the app. Create a customer in Administration, then create a ticket in Staff workspace. Edit its subject, set it pending, reply publicly, and add an internal note. Sign in as the demo customer in a separate browser context and compare the information visible there. Explain why an internal note must be filtered on the server even if the interface has no button for it.
-2. Read the [codebase map](01-CODEBASE-MAP.md) and follow one request from the HTML form to SQLite. Keep a small notebook of the file, function, input, output, and failure case at each boundary.
-3. Work through [the concepts](02-CONCEPTS.md) and [the worked change](03-WORKED-CHANGE.md). Repeat their examples yourself. Predict the response before sending a stale version or a duplicate submission.
-4. Use [testing and debugging](04-TESTING-AND-DEBUGGING.md) to reproduce a failure without modifying your normal database. Explain what the assertion proves and which assumptions remain untested.
-5. Complete [the exercises](05-PRACTICE.md), compare your reasoning with [the review guide](06-SOLUTIONS-AND-REVIEW.md), and finish [the trace lab](07-TRACE-LAB.md).
+| Step | Chapter | You finish able to |
+| --- | --- | --- |
+| 1 | Use the app (below) | describe what staff and customers each see |
+| 2 | [01 Codebase map](01-CODEBASE-MAP.md) | follow a customer edit and a portal submission from form to SQLite with file:line references |
+| 3 | [02 Concepts](02-CONCEPTS.md) | explain contracts, visibility, `If-Match` vs `BEGIN IMMEDIATE`, receipts, and timer rules |
+| 4 | [03 Worked change](03-WORKED-CHANGE.md) | reproduce a stale edit and name the layer that stops it |
+| 5 | [04 Testing and debugging](04-TESTING-AND-DEBUGGING.md) | run a focused test, read a failure by status code, test cleanup after a written file |
+| 6 | [05 Practice](05-PRACTICE.md) | ship eight changes from a one-line filter to an outbox design, each with a Check |
+| 7 | [06 Solutions and review](06-SOLUTIONS-AND-REVIEW.md) | compare with reference solutions and a reviewer's findings on the current code |
+| 8 | [07 Trace lab](07-TRACE-LAB.md) | explain an accepted, a rejected, and an uncertain operation end to end |
 
-Allow several focused sessions. Do not measure progress only by files read. A useful milestone is being able to describe why a particular rejected request made no durable change and identify the test demonstrating that fact.
+Step 1: create a customer in Administration, then a ticket in Staff workspace. Edit its subject, set it pending, reply publicly, and add an internal note. Sign in as the demo customer in a separate browser profile and compare what is visible. Explain why the internal note must be filtered on the server even though the customer UI has no button for it.
+
+A useful milestone is being able to say why a particular rejected request made no durable change, and to point at the test that proves it.
 
 ## Your evidence notebook
 
-For every exercise, record a short product requirement, one accepted example, one rejected example, the relevant source functions, the smallest meaningful test, and a screenshot or request/response excerpt. Use synthetic names and messages. Never put real customer conversations, passwords, session cookies, or integration tokens into a learning report.
+For every exercise, record a one-line requirement, one accepted and one rejected example, the source functions involved, the smallest meaningful test, and a request/response excerpt. Use synthetic names. Never record real customer text, passwords, session cookies, or tokens.
 
-For example, “prevent stale customer edits” becomes: Alice reads customer version 4; Bob saves a new note and produces version 5; Alice submits her older draft with `If-Match: 4`; the server returns 409; Bob's note remains stored; Alice's browser retains her draft. That is specific enough for another developer to reproduce. “Added concurrency support” is not.
+"Prevent stale customer edits" becomes: Alice reads customer version 4; Bob saves a new note, producing version 5; Alice submits her older draft with `If-Match: 4`; the server returns 409; Bob's note remains stored; Alice's browser keeps her draft. That is reproducible. "Added concurrency support" is not.
 
-## What this project deliberately teaches
+## Scope and limits
 
-The app uses server-rendered page shells, ordinary JavaScript forms, FastAPI, SQLAlchemy, and SQLite. You do not need a large frontend framework to learn request contracts, authorization, transaction boundaries, migrations, or user-visible failure recovery. The same ideas transfer to other stacks.
+This is a local learning application. It records email/webhook intake but does not run a mail server, send outbound messages, run a scheduler, or provide production identity management. Customer email changes for linked sign-in accounts are refused because transferring access needs its own verified workflow. Browser drafts live in memory, not localStorage. Read [verification and limits](VERIFICATION.md) before treating any exercise as an operational guarantee.
 
-It is a local learning application. It records email/webhook intake but does not operate a mail server, deliver outbound messages, run a scheduler, or provide a production identity-management service. Customer identity changes with linked sign-in accounts are refused because transferring access deserves its own verified workflow. Browser drafts stay in memory and are not silently copied into localStorage. Read [verification and limits](VERIFICATION.md) before treating an exercise as an operational guarantee.
-
-Your mid-level readiness milestone is a reviewable pull-request-sized change: clear requirement, correct boundary behavior, preserved data, understandable code, meaningful failure tests, and an honest explanation of the remaining limitations.
+The mid-level milestone is a reviewable pull-request-sized change: clear requirement, correct boundary behavior, preserved data, understandable code, failure tests that would catch a regression, and an honest list of remaining limitations.

@@ -11,7 +11,7 @@ Thirty-seven cards. Cover the right column.
 | What stops the two from drifting? | `test_sql_visibility_matches_detail_visibility_for_every_role`, `tests/test_visibility.py:142`, parametrized by role |
 | Why is that test three-way rather than two-way? | Comparing the two implementations only would pass if both were wrong in the same way; the hand-written expected set is the third term |
 | The four staff visibility grants | Assigned to me, no team, in one of my teams, or I am a follower |
-| What does a `CUSTOMER` with no `customer_id` see? | Nothing. The clause returns `false()` explicitly rather than relying on `= NULL` being unknown |
+| What does a `CUSTOMER` with no `customer_id` see? | Nothing. The clause returns `false()` explicitly rather than relying on `requester_id IS NULL` matching no rows because the column is `NOT NULL` |
 | Which function enforces conditional requests, and where? | `check_expected_version`, `app/main.py:168` |
 | Its three status codes | 428 absent, 422 malformed, 409 stale |
 | The `If-Match` pattern | `"?([1-9][0-9]{0,9})"?` with `re.fullmatch`, plus a quote-parity check |
@@ -41,7 +41,7 @@ Thirty-seven cards. Cover the right column.
 | What does `add_business_minutes` do when the budget exceeds the horizon? | Raises `ScheduleError` naming the day horizon rather than looping (`app/business_time.py:136-138`) |
 | What does `business_minutes_between` return for `end is None` versus `end <= start`? | `None` versus `0`: "not yet" versus "immediately" |
 | Which characters does `csv_cell` neutralise, and how? | `=`, `+`, `-`, `@` after stripping leading whitespace, plus a leading tab, CR or LF; prefixed with an apostrophe, non-destructively (`app/services.py:1141-1147`) |
-| Which test would fail if someone "fixed" that by stripping characters? | `test_csv_keeps_ordinary_text_and_numbers`, `tests/test_visibility.py:211-213` |
+| Which test would fail if someone "fixed" that by stripping characters? | The `=1+1` case of `test_csv_dangerous_prefixes_are_text` (`tests/test_visibility.py:204-208`) and the `'=1+1` subject assertion at `tests/test_visibility.py:174`. `test_csv_keeps_ordinary_text_and_numbers` (`:211-213`) guards the opposite mistake, over-escaping |
 | Which keys does the customer serializer drop? | `metadata`, `custom_fields`, `followers`, `tags`, `assignee`, `channel`, `first_response_due_at`, plus message author ids |
 | The verification totals | 176 distinct checks: 156 backend cases (76 test functions, 17 `parametrize` decorators), 15 browser workflow checks, 5 rendering probes |
 | How do you reproduce the backend count? | `pytest --collect-only -q \| tail -1` |

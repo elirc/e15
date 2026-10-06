@@ -10,7 +10,7 @@ Tickets are the centre. A ticket has a requester (a `Customer`), an optional ass
 
 ### Q2 (J). What does the request path look like?
 
-A pure-ASGI boundary first, `HttpBoundary.__call__` at `app/http_boundary.py:37`, which checks origin and body size before FastAPI parses anything. Then a FastAPI middleware, `attach_request_id` at `app/main.py:188`, which accepts a client-supplied `x-request-id` only if it matches `[A-Za-z0-9._-]{1,64}` and otherwise mints one, then stamps security headers on the response (`app/main.py:196-200`). Then the dependency-injected current user, then the route in `app/main.py`, which delegates to `app/services.py` or `app/management.py`.
+Starlette runs the most recently added middleware outermost, so the order is the reverse of the source. Outermost is `attach_request_id` at `app/main.py:188` (registered by its decorator after lines 110-112), which accepts a client-supplied `x-request-id` only if it matches `[A-Za-z0-9._-]{1,64}` and otherwise mints one, then stamps security headers on the response (`app/main.py:196-200`). Next is `TrustedHostMiddleware` (`app/main.py:111-112`, loopback hosts only). Innermost is the pure-ASGI `HttpBoundary.__call__` at `app/http_boundary.py:37`, which checks origin and body size before FastAPI parses the body. Because the request-id middleware wraps the boundary, even a boundary 403 carries `x-request-id` and the security headers (check with `print([m.cls.__name__ for m in app.user_middleware])`). Then the dependency-injected current user, then the route in `app/main.py`, which delegates to `app/services.py` or `app/management.py`.
 
 ### Q3 (J). Where does versioning live?
 
@@ -82,7 +82,7 @@ Because "four business hours from now" is not four hours. `add_business_minutes`
 
 ### Q17 (M). What breaks if I delete the `.where(Ticket.deleted.is_(False))` at `app/services.py:95`?
 
-Soft-deleted tickets reappear in every staff list, and the reports built on the same query start counting them. The detail path would still exclude them, because `ticket_is_visible_to_user` checks `ticket.deleted` first (`app/services.py:102-103`), so the symptom is a list showing tickets whose detail pages 404. The parity test at `tests/test_visibility.py:142` is what catches this, which is the argument for having written it.
+Soft-deleted tickets reappear in the staff list (`GET /tickets`, the only caller of `staff_ticket_query`, `app/main.py:385`). The reports are unaffected, because `report_summary` and `report_csv` each carry their own `Ticket.deleted.is_(False)` predicate (`app/services.py:1046`, `:1172`) rather than reusing this query. The detail path would still exclude them, because `get_ticket` filters `deleted` in its own `WHERE` (`app/services.py:841`) and `ticket_is_visible_to_user` checks it again (`app/services.py:102-103`), so the symptom is a list showing tickets whose detail pages 404. The parity test at `tests/test_visibility.py:142` is what catches this, which is the argument for having written it.
 
 ### Q18 (M). Your CSV export has a three-line function that does something non-obvious. Explain it.
 

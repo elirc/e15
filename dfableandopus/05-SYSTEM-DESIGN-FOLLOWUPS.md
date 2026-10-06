@@ -10,6 +10,19 @@ Each answer starts from what the code does today, names the trade-off, and gives
      |
      v
 +--------------------------------------------------------------+
+| attach_request_id  (app/main.py:188, outermost)               |
+|   x-request-id accepted only if [A-Za-z0-9._-]{1,64}          |
+|   response: nosniff, Referrer-Policy, no-store, CSP           |
+|   (wraps everything below, so boundary 403s get them too)     |
++---------------------------+----------------------------------+
+                            |
+                            v
++--------------------------------------------------------------+
+| TrustedHostMiddleware  (app/main.py:111, loopback hosts)      |
++---------------------------+----------------------------------+
+                            |
+                            v
++--------------------------------------------------------------+
 | HttpBoundary  (pure ASGI, app/http_boundary.py:37)            |
 |   state-changing methods only:                                |
 |     Origin mismatch ..................... 403                 |
@@ -17,13 +30,6 @@ Each answer starts from what the code does today, names the trade-off, and gives
 |     body > 1 MiB JSON / 12 MiB other .... 413 (during read)   |
 |     duplicate JSON key / NaN / non-object 422                 |
 |   then replays the consumed body downstream                   |
-+---------------------------+----------------------------------+
-                            |
-                            v
-+--------------------------------------------------------------+
-| attach_request_id  (app/main.py:188)                          |
-|   x-request-id accepted only if [A-Za-z0-9._-]{1,64}          |
-|   response: nosniff, Referrer-Policy, no-store, CSP           |
 +---------------------------+----------------------------------+
                             |
                             v
